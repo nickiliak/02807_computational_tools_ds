@@ -8,11 +8,15 @@ import numpy as np
 
 @dataclass
 class Matches:
-    """Track IDs, cosine scores and unique reference-window counts, in query order."""
+    """Track IDs, cosine scores, unique reference-window counts and window visits, in query order.
+
+    ``visits`` counts a window once per bucket that returned it, which is the work measure of the GPU index.
+    """
 
     track: np.ndarray
     score: np.ndarray
     candidates: np.ndarray
+    visits: np.ndarray
 
 
 class AngularLSH:
@@ -55,6 +59,7 @@ class AngularLSH:
         threshold: float | None = None,
         *,
         probe_budget: int = 0,
+        table_probes: int = 0,
         rerank_backend: Literal["numpy", "numba"] = "numpy",
     ) -> Matches:
         """Hash a batch, optionally probe nearby buckets, rerank, and apply a cosine cutoff.
@@ -62,6 +67,9 @@ class AngularLSH:
         ``probe_budget`` adds at most one alternate bucket per selected table. Tables
         with the smallest absolute query-to-unit-plane projection are selected first.
         These least-certain sign bits are the most likely single-bit hash errors.
+        ``table_probes`` adds extra buckets in every table, as ``GPUAngularLSH`` does:
+        probe 1 flips the least-certain bit, probe 2 the next one and probe 3 both.
+        The report's index uses ``table_probes=3``.
         The optional Numba backend scores candidates in place without copying them.
         """
         queries = np.asarray(queries, dtype=np.float32)
@@ -71,15 +79,23 @@ class AngularLSH:
             raise ValueError("rerank_backend must be 'numpy' or 'numba'")
         if not 0 <= probe_budget <= self.tables:
             raise ValueError("probe_budget must be between zero and the number of tables")
+        if table_probes not in (0, 1, 2, 3) or (table_probes > 1 and self.bits < 2):
+            raise ValueError("table_probes must be 0-3, and 2 or 3 need at least two bits per table")
         projections = (queries @ self.planes).reshape(len(queries), self.tables, self.bits)
         keys = (projections >= 0) @ self.weights
         if probe_budget:
             absolute_projections = np.abs(projections)
             nearest_bits = absolute_projections.argmin(axis=2)
             margins = np.take_along_axis(absolute_projections, nearest_bits[:, :, None], axis=2)[:, :, 0]
+        if table_probes:
+            two_nearest = np.argsort(np.abs(projections), axis=2, kind="stable")[:, :, :2]
+            first = self.weights[two_nearest[:, :, 0]]
+            second = self.weights[two_nearest[:, :, -1]]
+            flips = np.stack([first, second, first | second], axis=2)[:, :, :table_probes]
         tracks = np.full(len(queries), -1, dtype=np.int64)
         scores = np.full(len(queries), -np.inf, dtype=np.float32)
         counts = np.zeros(len(queries), dtype=np.int64)
+        visits = np.zeros(len(queries), dtype=np.int64)
         for i, (query, table_keys) in enumerate(zip(queries, keys, strict=True)):
             bucket_rows = []
             for table, (order, offsets) in enumerate(self.buckets):
@@ -91,7 +107,13 @@ class AngularLSH:
                     alternate_key = table_keys[table] ^ self.weights[nearest_bits[i, table]]
                     order, offsets = self.buckets[table]
                     bucket_rows.append(order[offsets[alternate_key] : offsets[alternate_key + 1]])
-            rows = np.unique(np.concatenate(bucket_rows))
+            if table_probes:
+                for table, (order, offsets) in enumerate(self.buckets):
+                    for alternate_key in table_keys[table] ^ flips[i, table]:
+                        bucket_rows.append(order[offsets[alternate_key] : offsets[alternate_key + 1]])
+            visited = np.concatenate(bucket_rows)
+            visits[i] = len(visited)
+            rows = np.unique(visited)
             counts[i] = len(rows)
             if len(rows):
                 if rerank_backend == "numba":
@@ -106,4 +128,4 @@ class AngularLSH:
                     scores[i] = similarities[best]
                 if threshold is None or scores[i] >= threshold:
                     tracks[i] = self.track_ids[best_row]
-        return Matches(tracks, scores, counts)
+        return Matches(tracks, scores, counts, visits)

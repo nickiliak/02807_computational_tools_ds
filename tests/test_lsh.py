@@ -64,6 +64,35 @@ def test_query_margin_probe_budget_validation_and_empty_batch():
         raise AssertionError("A probe budget larger than the table count should fail")
 
 
+def test_table_probes_visit_the_buckets_of_the_two_least_certain_bits():
+    """Per-table probes read the base bucket plus the one, two or three GPU-style neighbours in every table."""
+    rng = np.random.default_rng(11)
+    references = rng.normal(size=(400, 8)).astype(np.float32)
+    references /= np.linalg.norm(references, axis=1, keepdims=True)
+    queries = references[:6] + rng.normal(scale=0.3, size=(6, 8)).astype(np.float32)
+    queries /= np.linalg.norm(queries, axis=1, keepdims=True)
+    index = AngularLSH(references, np.arange(len(references)), bits=5, tables=6, seed=3)
+
+    projections = (queries @ index.planes).reshape(len(queries), index.tables, index.bits)
+    keys = (projections >= 0) @ index.weights
+    nearest = np.argsort(np.abs(projections), axis=2)
+    for probes in range(4):
+        found = index.search(queries, table_probes=probes)
+        for i in range(len(queries)):
+            rows = []
+            for table, (order, offsets) in enumerate(index.buckets):
+                first, second = (1 << nearest[i, table, :2]).tolist()
+                for mask in [0, first, second, first | second][: probes + 1]:
+                    key = keys[i, table] ^ mask
+                    rows.extend(order[offsets[key] : offsets[key + 1]].tolist())
+            assert found.visits[i] == len(rows)
+            assert found.candidates[i] == len(set(rows))
+            assert found.score[i] == pytest.approx((references[sorted(set(rows))] @ queries[i]).max())
+
+    with pytest.raises(ValueError, match="table_probes"):
+        index.search(queries, table_probes=4)
+
+
 def test_numba_candidate_reranking_matches_numpy():
     """The optional in-place scorer keeps the same track IDs and cosine scores."""
     pytest.importorskip("numba")
