@@ -4,7 +4,7 @@ DTU 02807 Computational Tools for Data Science, deadline 4 December 2026. Identi
 
 ## Report findings
 
-**Start here:** [short report (PDF)](reports/report-draft.pdf) · [runnable report notebook](notebooks/report_findings.ipynb) · [experiment inputs and full rerun commands](reports/report-evidence/README.md). Run the notebook top to bottom on CPU (about a minute plus a one-time 160 MB download of the release files into the git-ignored `data/release/`, checksum-verified). It runs our own LSH, k-means index and DBSCAN (`afp.lsh`, `afp.cluster`, `afp.related`) on the released fingerprints, performs a real lookup on a small sample, and recomputes the full accuracy table from saved per-query predictions.
+**Start here:** [report (PDF)](reports/report.pdf) · [runnable report notebook](notebooks/report_findings.ipynb) · [experiment inputs and full rerun commands](reports/report-evidence/README.md). After `uv sync`, open the notebook with `uv run jupyter lab notebooks/report_findings.ipynb` and run it top to bottom on CPU (a minute or two plus a one-time 160 MB download of the release files into the git-ignored `data/release/`, checksum-verified). It shows and runs our own LSH, k-means index and DBSCAN (`afp.lsh`, `afp.cluster`, `afp.related`) on the released fingerprints, performs a real lookup on a small sample, and recomputes the full accuracy table from saved per-query predictions.
 
 On 8,992 held-out Medium TikTok-like queries, the trained 256-dimensional projection increased exact-search accuracy from **58.02% to 93.54%** relative to raw MuQ. Adding 80,735 reference tracks with that head and those queries fixed cost exhaustive search **316 correct answers**. The table shows the Large catalogue results from the original paired RTX 4090 run. Every accuracy count reproduced on the released fingerprints.
 
@@ -14,7 +14,7 @@ On 8,992 held-out Medium TikTok-like queries, the trained 256-dimensional projec
 | Angular LSH | **96.47%** | **90.20%** | 0.253 ms | 7,057 |
 | Spherical k-means IVF | 95.99% | 89.46% | **0.124 ms** | 89,420 |
 
-LSH gave near-exhaustive recognition at 2.31× the single-query lookup speed. IVF gave the fastest single lookup; dense exhaustive search won in batches. The timer starts with a fingerprint in GPU memory. On Small, DBSCAN linked 69 track pairs. For one strict-ID miss, two IDs for Marco Trovatello’s *Be Sweet* had identical decoded audio. The notebook traces that example to the query and reference timestamps.
+LSH gave near-exhaustive recognition at 2.31× the single-query lookup speed. IVF gave the fastest single lookup; dense exhaustive search won in batches. The timer starts with a fingerprint in GPU memory. On Medium, DBSCAN labelled 79.9% of windows noise and linked 316 track pairs, 96% by the same artist; 72 of the 143 held-out standard misses and 68 of the 581 TikTok-like misses returned such a linked track. For one of them, two IDs for Marco Trovatello’s *Be Sweet* had identical decoded audio. The notebook reruns DBSCAN on Medium and traces that example to the query and reference timestamps.
 
 ## Setup
 
@@ -93,7 +93,7 @@ At threshold 0.7, head v2 finds 0.925 of standard and 0.668 of TikTok-like queri
 
 ## LSH retrieval (`src/afp/lsh.py`)
 
-Angular (random-hyperplane) LSH with multi-probe; optional numba reranker (`rerank.py`) and CUDA version (`gpu_retrieval.py` + `gpu_lsh.cu`, needs `--extra gpu`). Run the scripts below from the repository root with `uv run python scripts/<name>.py` (the GPU one with `uv run --extra gpu python scripts/gpu_retrieval.py`).
+Angular (random-hyperplane) LSH with multi-probe; optional numba reranker (`rerank.py`) and CUDA version (`gpu_retrieval.py` + `gpu_lsh.cu`, needs `--extra gpu`). The report's index reads three extra buckets in every table (flip the least certain bit, the next one, and both): `probes=3` on the GPU, `table_probes=3` on the CPU. The CPU `probe_budget` is a lighter scheme that adds one bucket in each of the least certain tables. Run the scripts below from the repository root with `uv run python scripts/<name>.py` (the GPU one with `uv run --extra gpu python scripts/gpu_retrieval.py`).
 
 - **`scripts/lsh_retrieval.py`** (CPU, default environment, about 80 s): track-disjoint parameter sweep, exact vs LSH by distortion, CPU timings; figure `reports/figures/lsh-retrieval.{pdf,png}`. It verifies the three v0.2 fingerprint archives in `data/processed/fingerprints/` against published digests and downloads missing ones.
 - **`scripts/gpu_retrieval.py`** (CUDA): LSH vs exhaustive FP32 cosine on the same CUDA device. Picks a configuration on development tracks, then measures held-out identification, false acceptance after removing songs, and single/batched speed. Timing starts with embeddings in VRAM (model inference, disk, host-to-device copies and index build excluded). Set `AFP_DATASET_TAG` (`small` or `medium`); results go to dataset-specific JSON and PDF/PNG under `reports/` (`gpu-retrieval-{small,medium}.json`, `reports/figures/gpu-retrieval-*`, `gpu-operating-points-medium.pdf`). `AFP_RETUNE=1` reselects settings using latency on another GPU. Also: `reports/medium-pipeline.json` (hardware, source hashes, preprocessing, worker measurements) and `reports/medium-catalogue-audit.json` (split check; effect of adding reference tracks with head and queries fixed). Fingerprints: `gh release download v0.2-fingerprints --repo nickiliak/02807_computational_tools_ds --pattern '*.npz' --dir data/processed/fingerprints`.
@@ -160,7 +160,9 @@ Davies-Bouldin keeps falling as `k` grows (4.0 at 32, 2.8 at 1024): the fingerpr
 uv run python -m afp.related --min-similarity 0.9 --min-points 2   # writes dbscan_sweep.csv, related_pairs.csv
 ```
 
-At 0.9 and `min_points` 2: 82.6% of windows are noise, 69 track pairs are linked, 97% by the same artist (duplicate uploads, album/single, instrumental/vocal versions, a radio edit, a live version, remixes, two across artists). Some exact-search misses are such versions: 5 of 34 standard and 7 of 201 TikTok-like misses return a linked version of the right song.
+At 0.9 and `min_points` 2 on `small` (head v2): 82.6% of windows are noise, 69 track pairs are linked, 97% by the same artist (duplicate uploads, album/single, instrumental/vocal versions, a radio edit, a live version, remixes, two across artists). Some exact-search misses are such versions: 5 of 34 standard and 7 of 201 TikTok-like misses return a linked version of the right song (6 of 200 in the rerun for the report).
+
+On `medium` with the final head (report notebook, about 30 s on a laptop CPU): 79.9% of 110,320 windows are noise and 316 track pairs are linked, 96% by the same artist. Of the held-out misses of exhaustive search, 72 of 143 standard and 68 of 581 TikTok-like ones return a linked track.
 
 ## Layout
 
@@ -171,9 +173,9 @@ src/afp/    data.py (FMA download, 24 kHz decode, manifest, segments)   augment.
             cluster.py (k-means, Davies-Bouldin, IVF)   related.py (DBSCAN)
 hpc/        LSF jobs: setup_small (download FMA small + MuQ), run_small (cache/train/encode), run_voice (head v2),
             run_tiktok (held-out queries), run_encode (CPU encode of heads v1/v2), gpucheck (node check)
-scripts/    lsh_retrieval, gpu_retrieval, experiment_appendix, compare_catalogues, check_*   (run as scripts)
+scripts/    lsh_retrieval, gpu_retrieval, experiment_appendix, compare_catalogues, check_*, report_*   (run as scripts)
 notebooks/  report_findings.ipynb (the one notebook; CPU, default environment)
-reports/    results, figures, report draft, evidence
+reports/    report (report.pdf, report.tex), results, figures, evidence
 tests/      no data or model needed     data/{raw,processed}/  git-ignored contents
 ```
 

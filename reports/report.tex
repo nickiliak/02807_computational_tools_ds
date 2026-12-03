@@ -1,0 +1,79 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{lmodern,microtype,graphicx,booktabs,caption,float,hyperref}
+\usepackage[medium,compact]{titlesec}
+\captionsetup{font=small,labelfont=bf,labelsep=period,skip=4pt}
+\hypersetup{colorlinks=true,urlcolor=MidnightBlue,linkcolor=black,pdftitle={Recognising a distorted recording among 105,705 tracks}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.5em}
+\setlength{\emergencystretch}{3em}
+\title{Recognising a distorted recording among 105,705 tracks\\[.3em]
+\large 02807 Computational Tools for Data Science, final project}
+\author{Felix Lund Frandsen \and Nikolaos Iliakis \and Krzysztof Kisiel \and Konstantinos Tzimoulias}
+\date{DTU, 4 December 2026}
+\begin{document}
+\maketitle
+
+\textbf{Summary.} We identify the source song of a distorted ten-second clip in the Free Music Archive (FMA) and measure what a fourfold larger catalogue does to accuracy and search cost. Our technique from outside the course is neural audio fingerprinting: a frozen music model (MuQ) plus a projection head we trained turns each window into a 256-number fingerprint. We search the fingerprints with our own angular locality-sensitive hashing (LSH) and a k-means inverted-file (IVF) index, and use DBSCAN to find tracks that share audio. Among 105,705 tracks the fingerprint identifies 90.0\% of held-out TikTok-like clips, and LSH keeps that accuracy at 2.3$\times$ the speed of exhaustive search per query. Sections 1--3 cover problem, data and fingerprint, 4 the course algorithms, 5--6 evaluation and results, 7 our verdict.\footnote{An interactive demo of the recognition results is in \texttt{explorer/} in the repository.}
+
+\section*{1. Problem and motivation}
+A listener wants the title of a song playing under someone's voice in a short video. Platforms such as TikTok speed songs up, mix in speech and re-encode them, so a fingerprint must survive these changes while still separating different recordings. Every added song is another plausible wrong answer, and comparing a clip with every recording costs time. We ask how well a ten-second excerpt identifies its source, and how much search an approximate index can skip, as the catalogue grows from 25,000 to 106,000 tracks.
+
+\section*{2. Data}
+We use \href{https://github.com/mdeff/fma}{FMA} (Defferrard et al., ISMIR 2017) because it is open, large, licensed, has metadata, and is what our reference paper evaluates on. We downloaded the official Medium (25,000 clips, 22\,GiB) and Large (106,574 clips, 93\,GiB) archives of 30-second MP3s and checked their published SHA-1 sums; Large contains Medium. Our pipeline decodes each clip straight from the zip to 24\,kHz mono (MuQ's input rate), in parallel and resumably; Medium took 215\,s. We cut ten-second windows every five seconds and drop near-silent ones (RMS below 0.001), because all silent windows share one fingerprint and would match across tracks. This leaves 110,320 windows from 24,970 Medium tracks and 464,464 from 105,705 Large tracks. We publish derived fingerprints, not audio. Rock and Electronic make up 53.7\% of Medium, so averages mostly describe two genres.
+
+\section*{3. The fingerprint (technique outside the course)}
+Neural audio fingerprinting, following \href{https://arxiv.org/abs/2511.05399}{Singh et al.\ (2025)}, learns a representation in which a clip and its distorted copy are close and different recordings are far apart. A frozen MuQ encoder, a self-supervised music transformer (open checkpoint), maps each window to 1,024 features, the last layer averaged over time. A projection head (1,024$\to$4,096$\to$256, ELU) outputs a unit vector, so a dot product is a cosine. MuQ beat MERT in the paper's frozen setting (83.9\% against 70.9\% top-1), and freezing it means its features are computed once and cached, which makes training the head cheap. Only the head is trained, contrastively: in each batch every clean window must be closer to its own distorted copy than to any other window (symmetric InfoNCE, temperature 0.1, AdamW, batch 512, 30 epochs, 50,000 pairs).
+
+Training distortions are time stretch, pitch shift, coloured noise, reverb, band-, high- and low-pass filters, echo and voice-over. Test queries add TikTok-like effects: sped-up playback (1.1--1.5$\times$, pitch rises), speech over the music ($-5$ to $+10$\,dB) and MP3 compression (27--40\,kbit/s), alone and all three combined. Sped-up playback and compression never appear in training, and test speech uses other LibriSpeech speakers. Training pairs come from a seeded 20\% of tracks and queries from the other 80\%. Unlike the paper we use synthetic noise and reverb, no Encodec compression, and bfloat16 features.
+
+\section*{4. Course algorithms and why they fit}
+\textbf{Similar items (LSH).} MinHash needs sets and Jaccard similarity; our fingerprints are dense vectors compared by cosine. We use random hyperplanes (MMDS \S3.7): one sign bit agrees for vectors at angle $\theta$ with probability $p=1-\theta/\pi$, so ANDing $b$ bits into a key and ORing $T$ tables makes a window a candidate with probability $1-(1-p^b)^T$. We add multi-probe (buckets reached by flipping the query's least certain bits) and rerank candidates by exact cosine, in NumPy with Numba and in CUDA. On 2,542 standard development clips, from 1,961 tracks kept out of every test, we swept 12 settings, and the rule ``fastest within 0.5 points of exhaustive'' picked 14 bits $\times$ 32 tables (Figure~1b). On held-out TikTok-like clips it lost 4.0 points, and on the three effects combined it found 66.8\% against 79.2\%. Figure~1a shows why: a combined clip's median cosine to its own song is 0.64, where a 14-bit key makes the best window a candidate with probability 0.29 and 10 bits with 64 tables 0.92 (before probing). We therefore froze 10 bits, 64 tables and 3 extra probes per table, which matched exhaustive accuracy on every Medium family. We chose it after seeing held-out results, so it is exploratory, and its price is that a query's window visits, repeats counted, equal a third of the catalogue.
+
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/lsh-design.pdf}
+\caption{LSH on Medium. (a) Chance that a clip's best window of its own song becomes a candidate; dotted lines mark the median held-out clip per TikTok-like effect. (b) Development accuracy against window visits per query, repeats counted.}\end{figure}
+
+\textbf{General clustering (k-means, DBSCAN, Davies--Bouldin).} Our spherical k-means (unit centroids; k-means++ seeding on CPU, a seeded sample on GPU) serves as an IVF index: a query scans only the lists of its nearest centroids. Of nine settings, the fastest within 0.5 points on development clips was 256 centroids with 16 lists probed: about 6\% of the windows and 0.7\,MB of extra memory, against 29\,MB for LSH. DBSCAN with a cosine neighbourhood (similarity at least 0.9, two points) finds tracks that share audio: unique music becomes noise, and a cluster spanning several tracks links them. Density clustering fits because the number of groups is unknown and most music has no near neighbour; two points suffice because one near-identical pair of windows is the signal. All three are our own code, tested against scikit-learn.
+
+\textbf{Topics we did not use.} Frequent itemsets need baskets and MapReduce a cluster. Louvain's modularity cannot show that a community shares audio; a DBSCAN link of near-identical windows can.
+
+\section*{5. Evaluation}
+We compare exhaustive cosine search, LSH and IVF on identical held-out queries: 7,458 standard and 8,992 TikTok-like clips, against Medium and Large. Medium's windows are unchanged inside Large and the head and queries are fixed, so a difference measures the 80,735 extra competitors. A query is correct if its best window belongs to its source track. Lookup time is the median of 192 single queries and throughput uses batches of 128, on one RTX 4090 with the index in GPU memory, excluding decoding and MuQ. Confidence intervals resample songs (paired bootstrap).
+
+\section*{6. Results}
+\textbf{Training helps.} On the 8,992 TikTok-like clips, exhaustive search identified 5,217 with raw MuQ features (58.02\%) and 8,411 with the trained fingerprint (93.54\%); 3,219 answers were corrected and 25 broken (gain 35.52 points, 95\% interval 34.52--36.56). On standard clips the gain was 5.30 points. Training, architecture and dimension change together here, so this credits the whole head. On Medium, standard effects score 96.6--98.9\%, single TikTok-like effects 97.3--98.6\% and all three combined 79.2\%.
+
+\textbf{Scale costs accuracy; indexes cost little.} Adding 80,735 tracks cost exhaustive search 130 standard and 316 TikTok-like correct answers, and no wrong answer became right.
+
+\begin{center}\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}\toprule
+ & \multicolumn{2}{c}{Medium top-1 (\%)} & \multicolumn{2}{c}{Large top-1 (\%)} & Large lookup & Large batch\\
+ & standard & TikTok-like & standard & TikTok-like & (ms) & (queries/s)\\\midrule
+Exhaustive & 98.08 & 93.54 & 96.34 & 90.02 & 0.585 & \textbf{95,267}\\
+LSH & 98.08 & 93.54 & \textbf{96.47} & \textbf{90.20} & 0.253 & 7,057\\
+IVF & 97.53 & 92.77 & 95.99 & 89.46 & \textbf{0.124} & 89,420\\\bottomrule
+\end{tabular}\end{center}
+
+LSH kept exhaustive accuracy at $2.31\times$ the single-query speed on Large, and IVF was fastest ($4.7\times$) at a cost of 0.4--0.6 points. In batches of 128 exhaustive search won: a dense matrix product suits the GPU, while our LSH makes scattered reads worth a third of Medium's catalogue. The speed-first $14\times32$ index, visiting 1.3\%, did beat exhaustive search in batches on Medium (1.10 million against 366,000 queries/s). LSH's edge on Large (10 and 16 clips) is no real advantage: an approximate search can skip a competing track or break a tie differently. A rerun from the released data reproduced every accuracy count.
+
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/catalogue-growth.pdf}
+\caption{The same held-out clips against both catalogues.}\end{figure}
+
+\textbf{Where the errors are.} On 512 Large development songs, the right song was in the top five for 35 of 52 TikTok-like misses, and 16 of the 17 outside were all-three combinations. Re-ranking five LSH candidates with spectral landmarks (\href{https://ismir2003.ismir.net/presentations/Wang.pdf}{Wang, 2003}: spectrogram peak pairs voting for a time offset) raised top-1 from 472 to 488 of 512 fresh clips (duplicates merged) and the median time from decoded audio to answer from 13.9 to 16.7\,ms.
+
+\textbf{Which songs share audio.} On Medium, DBSCAN labelled 79.9\% of windows noise and linked 316 track pairs, 96\% by the same artist. Of the Medium misses, 72 of 143 standard and 68 of 581 TikTok-like ones returned a linked track, such as two IDs of Marco Trovatello's \emph{Be Sweet} with identical decoded samples: half of the standard errors are a duplicate or version of the right song. On Small (an earlier head), Davies--Bouldin kept falling as $k$ grew (4.0 at 32 clusters, 2.8 at 1,024) and k-means barely followed genre (NMI 0.27): fingerprints separate recordings, not styles, so the speed--accuracy trade-off sets $k$.
+
+\textbf{Declining absent songs.} The best cosine always names some song. We removed 1,024 songs from Medium and fitted thresholds on development songs for at most 1\% false accepts. On test songs, a cosine cutoff of 0.834 gave 538 correct titles for 1,024 present clips and accepted 4 of 1,024 absent clips. Also requiring a lead over the second-best song let lower cosines through: 731 correct (+18.9 points, 95\% interval 16.3--21.4) for 11 false accepts. On Large this rule gave 691 correct but accepted 23 absent clips; refitting cut that to 8 and the correct titles to 337. Four of ten development false accepts were the ``absent'' recording under another ID.
+
+\section*{7. Did it work?}
+For recognition, yes on our synthetic distortions: the fingerprint identifies 93.5\% of held-out TikTok-like clips among 24,970 tracks and 90.0\% among 105,705, against 58.0\% for raw MuQ features. It fails mostly when speed, speech and compression combine and push a clip's cosine to its own song down among other songs. The index gains are real but conditional: they help single lookups, not bulk search; LSH matches exhaustive accuracy partly by visiting a third of the catalogue; and at 464,464 windows exhaustive search still takes under a millisecond of the 13.9\,ms a full answer needs. Indexes pay off more in larger catalogues, which we did not test. Declining unknown songs is the weak point: at a 1\% false-accept budget only 33--71\% of present-song clips get a title.
+
+\textbf{Limits.} All distortions are synthetic; no phone recordings were tested. Splits are by track, so an artist can appear in training and test. The open MuQ checkpoint differs from the paper's, so we do not reproduce its numbers.
+
+\section*{Appendix: code and contributions}
+\textbf{Code.} Repository: \href{https://github.com/nickiliak/02807_computational_tools_ds}{\nolinkurl{github.com/nickiliak/02807_computational_tools_ds}}. Its notebook \texttt{notebooks/report\_findings.ipynb} runs on a CPU after \texttt{uv sync} (Run All: about a minute plus a one-time 160\,MB download). It runs our LSH, k-means index and DBSCAN on the released fingerprints (release \texttt{v0.3-fingerprints}, with checksums), performs a real lookup and recomputes the tables from saved predictions. The README documents full reruns.
+
+\textbf{Contributions.} Nikolaos Iliakis and Konstantinos Tzimoulias, together: data pipeline, distortions, MuQ fingerprint pipeline and projection-head training; Nikolaos Iliakis also set up the repository. Krzysztof Kisiel: LSH (CPU and CUDA), IVF, catalogue growth to Large, evidence and notebook. Felix Lund Frandsen: k-means, DBSCAN and Davies--Bouldin with tests.
+\end{document}
