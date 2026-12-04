@@ -1,0 +1,13 @@
+\FMAheading{Single-window lookup and time-offset voting}{}
+
+\begin{figure}[H]\centering
+\FMAexhibittitle{Accuracy-first and speed-first LSH on Medium}\label{fig:fma-medium-blocks}
+\FMAasset{1}{medium-operating-points.pdf}
+\FMAexhibitnote{Panel (a) compares held-out title accuracy. In (b), each timing block alternated LSH with its own exact baseline across 256 warm single-query fingerprint lookups. Accuracy-first reduced median lookup from 0.2065 to 0.0970~ms ($2.13\times$) and identified 361 more titles than speed-first across 8,992 TikTok-like clips. In batches, speed-first LSH served 1.10 million queries/s against 366,000 for exact search. \FMAdata{lsh}}
+\end{figure}
+
+\begin{figure}[H]\centering
+\FMAexhibittitle{Title changes under three-window voting}\label{fig:fma-temporal}
+\FMAasset{1}{temporal-voting.pdf}
+\FMAexhibitnote{Each of 128 songs supplied one synthetic 18-second clip per condition. Panel (a) compares accuracy using the same three windows. Panel (b) counts titles gained and lost when switching from the strongest match to voting, with seven gains and five losses overall. Under combined distortion, correct titles rose from 108 to 112 of 128. Overall accuracy changed by $+0.52$ percentage points (95\% song-bootstrap interval $-1.56$ to $+2.34$). \FMAdata{temporal}}
+\end{figure}

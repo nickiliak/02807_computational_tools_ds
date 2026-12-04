@@ -1,0 +1,17 @@
+family,effect,clips,songs,raw_correct,trained_correct,gained,lost
+queries,all,7458,5884,6920,7315,417,22
+queries,band_pass,749,730,730,736,8,2
+queries,echo,739,721,731,728,0,3
+queries,high_pass,812,797,779,803,27,3
+queries,low_pass,728,713,718,720,3,1
+queries,noise,800,774,726,773,49,2
+queries,pitch_shift,746,732,690,735,46,1
+queries,reverb,748,728,738,736,2,4
+queries,reverb+noise,764,749,667,738,71,0
+queries,time_stretch,686,673,670,675,9,4
+queries,time_stretch+pitch_shift,686,667,471,671,202,2
+queries_tiktok,all,8992,7080,5217,8411,3219,25
+queries_tiktok,compression,2486,2335,2442,2451,22,13
+queries_tiktok,speed_up,2051,1939,1611,1995,393,9
+queries_tiktok,speed_up+voice_over+compression,2035,1924,157,1611,1455,1
+queries_tiktok,voice_over,2420,2244,1007,2354,1349,2

@@ -1,0 +1,42 @@
+\FMAheading{Reproducibility and encoder precision}{}
+
+\begin{table}[H]\centering
+\FMAexhibittitle{CPU IVF replay on released fingerprints}\label{tab:fma-cpu-ivf}
+
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.2}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+\FMAtablehead{Catalogue} & \FMAtablehead{Query family} & \FMAtablehead{Exact correct} & \FMAtablehead{IVF correct} & \FMAtablehead{Agreement} & \FMAtablehead{Windows searched}\\
+\midrule
+Medium & Standard    &126&124&126&6.23\%\\
+Medium & TikTok-like &123&121&126&6.26\%\\
+Large  & Standard    &124&124&126&6.24\%\\
+Large  & TikTok-like &118&115&123&6.16\%\\
+\bottomrule
+\end{tabular*}
+\FMAexhibitnote{Each row covers 128 held-out queries. Per catalogue, IVF fitted 256 spherical centroids on 16,384 sampled windows and searched 16 lists per query. \emph{Agreement} counts identical returned track IDs, including wrong titles. Searching every list reproduced the best exact cosine on all 32 spot checks. \FMAdata{cpu-replay}}
+\end{table}
+
+The \FMAevidlink{replay}{GPU replay} reproduced all twelve accuracy counts. On Large, median fingerprint lookup took 0.591~ms with exact search, 0.267~ms with LSH and 0.130~ms with IVF. LSH was $2.22\times$ faster than exact in the repeat and $2.31\times$ in the \FMAevidlink{growth}{original run}.
+
+\begin{table}[H]\centering
+\FMAexhibittitle{GPU encoder precision on 64 Medium windows}\label{tab:fma-precision}
+
+\small\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.2}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\FMAtablehead{Precision} & \FMAtablehead{Batch} & \FMAtablehead{ms/window} & \FMAtablehead{Peak GiB} & \FMAtablehead{Min.\ cosine vs.\ FP32}\\
+\midrule
+FP32 &16&10.82&4.23&1.00000\\
+TF32 &16& 8.70&4.23&1.00000\\
+BF16 &16& 5.14&3.86&0.99986\\
+FP16 &16& 4.76&3.86&---\\
+FP16 &32& 5.01&5.83&---\\
+\bottomrule
+\end{tabular*}
+\FMAexhibitnote{Each setting had one warm-up and one measured pass on the same ten-second inputs. The minimum cosine compares projected outputs against FP32 using an earlier diagnostic head. Dashes indicate nonfinite output. \FMAdata{precision}}
+\end{table}
+
+The main encoding run used bfloat16 autocast, float32 pooling and a float16 feature cache. Training used simulated noise and reverb and omitted the EnCodec condition in Singh et al.\FMAsrc{singh}
+
+In the \FMAevidlink{pipeline}{preparation trials}, 12 CPU workers prepared 109--112 clips/s across two passes on 384 clips. In a separate warm GPU trial on 100 windows, batch 64 encoded fastest among batches of 16, 32, 64 and 100.

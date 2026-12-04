@@ -1,0 +1,45 @@
+\FMAheading{Candidate retrieval and verification}{}
+
+\begin{table}[H]\centering
+\FMAexhibittitle{Candidate retrieval, title decisions and latency on Large}\label{tab:fma-candidates}
+
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{\FMAtablehead{Retrieval}} & \multicolumn{3}{c}{\FMAtablehead{Present clips}} & \FMAtablehead{Absent} & \FMAtablehead{Time}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(lr){7-7}\cmidrule(l){8-8}
+\FMAtablehead{Method} & \FMAtablehead{In pool} & \FMAtablehead{First} & \FMAtablehead{Correct} & \FMAtablehead{Wrong} & \FMAtablehead{No title} & \FMAtablehead{False} & \FMAtablehead{ms}\\
+\midrule
+\multicolumn{8}{@{}l}{\textit{Verification on the same five candidates}}\\
+LSH cosine                 &490&472&344&0&168&8&13.87\\
+Landmark votes             &490&485&419&1&92 &9&---\\
+Cosine and landmarks       &490&488&418&1&93 &9&16.70\\
+\addlinespace[3pt]
+\multicolumn{8}{@{}l}{\textit{Alternative candidate pools with verification}}\\
+LSH, five candidates       &490&488&418&1&93&9&15.74\\
+LSH, ten candidates        &491&489&418&1&93&9&15.90\\
+LSH and acoustic search    &503&500&427&1&84&10&18.35\\
+\bottomrule
+\end{tabular*}
+\FMAexhibitnote{The 105,180-track catalogue was tested on 512 present and 512 absent clips (256 songs per side), held out by recording group. \emph{In pool} and \emph{First} count present clips before rejection. Title decisions use a 1\% development false-accept target. Time is the median across 64 warm GPU queries from decoded waveform to decision. Each timing block has its own baseline. \FMAdata{landmarks,acoustic}}
+\end{table}
+
+Table~\ref{tab:fma-candidates} shows that widening LSH from five candidates to ten recovered one of 22 missed clips. Adding acoustic search recovered 13 and cost a paired median of 2.60~ms. Panako also uses acoustic landmarks for speed-tolerant matching.\FMAsrc{panako}
+
+\begin{table}[H]\centering
+\FMAexhibittitle{Paired controls for retrieval and rejection}\label{tab:fma-controls}
+
+\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{.225\linewidth}p{.725\linewidth}@{}}
+\toprule
+\FMAtablehead{Control} & \FMAtablehead{Measured outcome}\\
+\midrule
+\FMAevidlink{temporal}{Temporal voting} & On 384 synthetic 18-second clips from 128 songs, three positions gave 363 correct titles and the strongest single match gave 361. Figure~\ref{fig:fma-temporal} gives the paired interval.\\
+\FMAevidlink{landmarks}{Rejection target} & On 512 present and 512 absent clips, cosine and fused verification gave 185 and 222 correct titles at the 0.25\% target, with three false accepts each. At 2\%, they gave 382 and 473 correct, with twelve false accepts each.\\
+\FMAevidlink{acoustic}{Acoustic features} & Of 16 development misses, peak triples recovered none, peak pairs four, and pairs plus alignment five. On held-out clips, acoustic search recovered six of six speed-only and four of twelve combined-effect misses.\\
+\FMAevidlink{ivf-control}{Clustered search} & Exact search and IVF agreed on the top two tracks for 1,819/2,048 Medium queries. Both correctly accepted 515/1,024 present clips and falsely accepted 8/1,024 absent clips under the score-only rule.\\
+\FMAevidlink{small-control}{Catalogue size} & With the Medium head fixed, expanding a smaller catalogue to Medium lost 26 correct titles on 3,198 standard queries and 60 on 3,222 TikTok-like queries under exact search, with zero gains.\\
+\bottomrule
+\end{tabular*}
+\FMAexhibitnote{Sample sizes vary by experiment. Rejection targets were set on separate development songs.}
+\end{table}

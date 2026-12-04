@@ -1,0 +1,29 @@
+% Scoped within the appendix; retain the manuscript's fonts and page numbers.
+\renewcommand{\thefigure}{A\arabic{figure}}
+\renewcommand{\thetable}{A\arabic{table}}
+\providecommand{\theHfigure}{}
+\providecommand{\theHtable}{}
+\renewcommand{\theHfigure}{fma.supp.fig.\arabic{figure}}
+\renewcommand{\theHtable}{fma.supp.tab.\arabic{table}}
+\captionsetup{font=small,labelfont=bf,labelsep=period,skip=4pt,justification=raggedright,singlelinecheck=false}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.33em}
+\setlength{\intextsep}{7pt}
+\newcommand{\FMAasset}[2]{\includegraphics[width=#1\linewidth]{fma-appendix/figures/#2}}
+\newcommand{\FMAheading}[2]{\pdfbookmark[1]{#1}{fma.exhibits.\thepage}\section*{#1}#2\par}
+% Named entries in the PDF outline also navigate to each exhibit sheet.
+\newcommand{\FMAindex}{%
+  {\footnotesize\raggedright
+  \textbf{Exhibit guide.}\enspace
+  \hyperref[fig:fma-medium-distortions]{LSH settings}\enspace$\cdot$\enspace
+  \hyperref[fig:fma-catalogues]{Catalogue size and IVF}\enspace$\cdot$\enspace
+  \hyperref[fig:fma-linked]{Errors and rejection}\enspace$\cdot$\enspace
+  \hyperref[tab:fma-candidates]{Search controls}\enspace$\cdot$\enspace
+  \hyperref[fig:fma-coverage]{Full-song coverage}\enspace$\cdot$\enspace
+  \hyperref[fig:fma-genre-support]{Genres}\enspace$\cdot$\enspace
+  \hyperref[tab:fma-cpu-ivf]{Replay}\enspace$\cdot$\enspace
+  \hyperref[fig:fma-recording-links]{Linked tracks}\enspace$\cdot$\enspace
+  \hyperref[fig:fma-medium-blocks]{LSH and time voting}\enspace$\cdot$\enspace
+  \hyperref[fig:fma-landmark-curve]{Landmarks}\enspace$\cdot$\enspace
+  \hyperref[fig:fma-unknown-original]{Confidence}\par
+  \smallskip\ifdefined\FMAstandalone GPU tests use an RTX 4090. LSH denotes locality-sensitive hashing and IVF an inverted-file index.\else Superscripts lead to the sources at the foot of each page.\fi\par}\smallskip}

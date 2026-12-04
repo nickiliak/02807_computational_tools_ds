@@ -1,0 +1,13 @@
+\FMAheading{Landmark verification and independent acoustic search}{}
+
+\begin{figure}[H]\centering
+\FMAexhibittitle{Five-candidate verification across rejection targets}\label{fig:fma-landmark-curve}
+\FMAasset{1}{landmark-operating-points.pdf}
+\FMAexhibitnote{Panel (a) shows where the source ranked among 512 present clips when every query received a title. Panel (b) adds 512 absent clips (256 groups per side) and applies rejection. Both methods scored the same five LSH candidates. At 2\%, both falsely accepted 12 absent clips, while combining landmarks with cosine raised correct titles from 382 to 473. \FMAdata{landmarks}}
+\end{figure}
+
+\begin{figure}[H]\centering
+\FMAexhibittitle{Acoustic recovery of LSH misses and paired latency}\label{fig:fma-acoustic}
+\FMAasset{1}{acoustic-recovery.pdf}
+\FMAexhibitnote{Panel (a) follows 512 present clips from the candidate pool to an accepted title. Each mark in (b) represents one of the 22 clips missed by five-candidate LSH (21 recording groups). Acoustic search recovered 13 sources and nine received a correct title at the 1\% development target. Panel (c) shows 64 paired, warm timings from decoded waveform to decision. The combined method runs both candidate searches in parallel. \FMAdata{acoustic}}
+\end{figure}

@@ -1,0 +1,24 @@
+\FMAheading{Clustering, track identity and runner-up scores}{}
+
+\begin{figure}[H]\centering
+\FMAexhibittitle{Identical excerpt audio and examples of linked tracks}\label{fig:fma-recording-links}
+\FMAasset{1}{recording-links.pdf}
+\FMAexhibitnote{On Small, the matcher returned ID 74348 for ID 86761, both Marco Trovatello's \emph{Be Sweet}. All 720,065 decoded samples agree. The Medium panel shows eight of 316 linked track pairs. Its cosines compare the closest windows, so a link can reflect a shared passage in different recordings. \FMAdata{cluster-medium,cpu-replay}}
+\end{figure}
+
+\begin{table}[H]\centering
+\FMAexhibittitle{Winner and runner-up agreement on Medium}\label{tab:fma-routing}
+
+\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+\FMAtablehead{Search} & \FMAtablehead{Rule} & \FMAtablehead{Cutoff} & \FMAtablehead{Correct / 1,024 present} & \FMAtablehead{False / 1,024 absent}\\
+\midrule
+\FMAink{1764AA}{Exact} & Best cosine & 0.8370 & 515 & 8\\
+\FMAink{7546AE}{IVF}   & Best cosine & 0.8370 & 515 & 8\\
+\FMAink{1764AA}{Exact} & Gap only & 0.1922 & 691 & 12\\
+\FMAink{7546AE}{IVF}   & Gap only & 0.1922 & 695 & 12\\
+\bottomrule
+\end{tabular*}
+\FMAexhibitnote{On this earlier cohort, exact search and IVF returned the same winner for 1,976/2,048 queries and the same top two tracks in order for 1,819/2,048. The two methods selected identical development cutoffs for each rule. Figure~\ref{fig:fma-rejection} evaluates a joint score-and-gap rule on a separate cohort. \FMAdata{ivf-control}}
+\end{table}

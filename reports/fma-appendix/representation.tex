@@ -1,0 +1,13 @@
+\FMAheading{Catalogue growth and index selection}{}
+
+\begin{figure}[H]\centering
+\FMAexhibittitle{Identification and lookup time as the catalogue grows}\label{fig:fma-catalogues}
+\FMAasset{1}{catalogue-growth.pdf}
+\FMAexhibitnote{Large adds 80,735 searchable tracks. In panel (a), points give median GPU lookup time and whiskers reach the 95th percentile across 192 single queries. Panel (b) uses different line styles for top-1 accuracy on the 7,458 standard and 8,992 TikTok-like queries. Both catalogues use the same clips. Small horizontal offsets separate methods with equal accuracy. \FMAdata{growth}}
+\end{figure}
+
+\begin{figure}[H]\centering
+\FMAexhibittitle{Spherical IVF selection on Medium}\label{fig:fma-ivf}
+\FMAasset{1}{ivf-medium.pdf}
+\FMAexhibitnote{Probing 16 of 256 spherical $k$-means lists~\FMAsrc{dhillon} gave the fastest of nine settings within 0.5 percentage points of exact search on the development clips (right). The left panel compares held-out accuracy. Initialisation used $k$-means++ on CPU and a seeded sample on GPU. IVF searched about 6,852 of 110,320 windows per query (6.2\%). Beyond the shared fingerprints, IVF used 0.70~MB of index storage and accuracy-first LSH used 29.16~MB. \FMAdata{ivf}}
+\end{figure}

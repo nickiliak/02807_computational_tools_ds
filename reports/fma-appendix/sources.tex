@@ -1,0 +1,118 @@
+% Superscripts point to this page's short source entries. Each footer entry
+% opens the underlying paper, data file or code. Numbers follow first use.
+\ifdefined\FMAsrc\expandafter\endinput\fi
+\newcommand{\FMAdeclaredata}[3]{%
+  \expandafter\def\csname fma-name-#1\endcsname{#2}%
+  \expandafter\def\csname fma-link-#1\endcsname##1{\href{#3}{##1}}}
+\newcommand{\FMAdeclarefile}[2]{%
+  \expandafter\def\csname fma-name-#1\endcsname{#2}%
+  \expandafter\def\csname fma-link-#1\endcsname##1{\hyperlink{fma.file.#1}{##1}}}
+\newcommand{\FMAsuperscript}[1]{\raisebox{.56ex}{\normalfont\fontsize{6}{7}\selectfont #1}}
+\ExplSyntaxOn
+\prop_new:N \g_fma_numbers_prop
+\prop_new:N \g_fma_locators_prop
+\seq_new:N \g_fma_page_keys_seq
+\int_new:N \g_fma_page_int
+\cs_new_protected:Npn \fma_mark:n #1
+ {
+  \cs_if_exist:cF {fma-name-#1}
+    {\PackageError{fma-sources}{Unknown~source~key~'#1'}{Declare~it~in~sources.tex.}}
+  \prop_if_in:NnF \g_fma_numbers_prop {#1}
+    {\prop_gput:Nnx \g_fma_numbers_prop {#1}{\int_eval:n{\prop_count:N\g_fma_numbers_prop+1}}}
+  \seq_if_in:NnF \g_fma_page_keys_seq {#1}{\seq_gput_right:Nn \g_fma_page_keys_seq {#1}}
+  \hyperlink{fma.note.\int_use:N\g_fma_page_int.#1}{\prop_item:Nn\g_fma_numbers_prop{#1}}
+ }
+\NewDocumentCommand{\FMAsrc}{m}
+ {
+  \unskip\FMAsuperscript{
+    \cs_set:Npn \fma_sep: {}
+    \clist_map_inline:nn {#1}{\fma_sep:\fma_mark:n{##1}\cs_set:Npn\fma_sep:{,}}}
+ }
+\NewDocumentCommand{\FMAsrclocator}{mm}
+ {\prop_gput:Nnn \g_fma_locators_prop {#1}{#2}\FMAsrc{#1}}
+\NewDocumentCommand{\FMAdata}{m}{\FMAsrc{#1}}
+\NewDocumentCommand{\FMAevidlink}{mm}{#2\FMAsrc{#1}}
+\NewDocumentCommand{\FMAsourcefooter}{}
+ {
+  \seq_if_empty:NF \g_fma_page_keys_seq
+   {
+    \par\vspace*{\fill}\noindent
+    \begin{minipage}{\linewidth}
+    \raggedright\fontsize{8}{9.5}\selectfont
+    \rule{.23\linewidth}{.35pt}\par\vspace{2pt}
+    \seq_sort:Nn \g_fma_page_keys_seq
+     {\int_compare:nNnTF{\prop_item:Nn\g_fma_numbers_prop{##1}}>
+       {\prop_item:Nn\g_fma_numbers_prop{##2}}{\sort_return_swapped:}{\sort_return_same:}}
+    \seq_map_inline:Nn \g_fma_page_keys_seq
+     {
+      \hypertarget{fma.note.\int_use:N\g_fma_page_int.##1}{\FMAsuperscript{\prop_item:Nn\g_fma_numbers_prop{##1}}}
+      \nobreakspace\use:c{fma-link-##1}{\use:c{fma-name-##1}}
+      \prop_if_in:NnT\g_fma_locators_prop{##1}{,~\prop_item:Nn\g_fma_locators_prop{##1}}
+      .\enspace\allowbreak
+     }
+    \end{minipage}\par
+   }
+  \seq_gclear:N \g_fma_page_keys_seq
+  \prop_gclear:N \g_fma_locators_prop
+  \int_gincr:N \g_fma_page_int
+ }
+\NewDocumentCommand{\FMArefnumber}{m}
+ {\prop_if_in:NnT \g_fma_numbers_prop {#1}{\FMAsuperscript{\prop_item:Nn\g_fma_numbers_prop{#1}}\nobreakspace}}
+\ExplSyntaxOff
+% Wider A4 plates preserve each plot's aspect ratio. Remember the parent
+% manuscript's margins when the supplement is included in another document.
+\newcommand{\FMAstartappendix}{%
+  \ifdefined\newgeometry
+    \ifdefined\FMAwideplates\clearpage\else
+      \savegeometry{fmaBeforePlates}\newgeometry{hmargin=15mm,vmargin=22mm}%
+      \gdef\FMAwideplates{}%
+    \fi
+  \else\clearpage\fi}
+\newcommand{\FMAendappendix}{\ifdefined\FMAwideplates\loadgeometry{fmaBeforePlates}\fi}
+\newcommand{\FMAink}[2]{\IfPackageLoadedTF{xcolor}{\textcolor[HTML]{#1}{#2}}{#2}}
+\newcommand{\FMAtablehead}[1]{\FMAink{21455C}{\textbf{#1}}}
+% Float titles have no note text or footnote markers in the list of figures.
+\newcommand{\FMAexhibittitle}[1]{\caption[#1]{\textbf{#1}}}
+\newcommand{\FMAexhibitnote}[1]{\par\vspace{3pt}{\small\raggedright #1\par}}
+\FMAdeclaredata{demo}{Interactive music recognition demo}{https://fma-signal-index.vercel.app/}
+\FMAdeclaredata{fma}{Defferrard et al. (2017), FMA}{https://archives.ismir.net/ismir2017/paper/000075.pdf}
+\FMAdeclaredata{singh}{Singh et al. (2025), neural audio fingerprints}{https://arxiv.org/abs/2511.05399}
+\FMAdeclaredata{muq}{OpenMuQ, pretrained MSD checkpoint}{https://huggingface.co/OpenMuQ/MuQ-large-msd-iter}
+\FMAdeclaredata{speech}{Panayotov et al. (2015), LibriSpeech}{https://www.clsp.jhu.edu/wp-content/uploads/2015/11/icassp2015_librispeech.pdf}
+\FMAdeclaredata{charikar}{Charikar (2002), angular hashing}{https://doi.org/10.1145/509907.509965}
+\FMAdeclaredata{lv}{Lv et al. (2007), multi-probe LSH}{https://www.vldb.org/conf/2007/papers/research/p950-lv.pdf}
+\FMAdeclaredata{course}{DTU 02807, Week 6 clustering}{https://courses.compute.dtu.dk/02807/2026/slides/week6.pdf}
+\FMAdeclaredata{dhillon}{Dhillon and Modha (2001), spherical clustering}{https://doi.org/10.1023/A:1007612920971}
+\FMAdeclaredata{dbscan}{Ester et al. (1996), DBSCAN}{https://cdn.aaai.org/KDD/1996/KDD96-037.pdf}
+\FMAdeclaredata{wang}{Wang (2003), landmark matching}{https://zenodo.org/records/1416340}
+\FMAdeclaredata{dbindex}{Davies and Bouldin (1979), cluster separation}{https://doi.org/10.1109/TPAMI.1979.4766909}
+\FMAdeclaredata{panako}{Six (2021), Panako 2.0}{https://biblio.ugent.be/publication/8726851}
+\FMAdeclaredata{araz}{Oguz Araz et al. (2025), venue recordings}{https://arxiv.org/abs/2506.22661}
+\FMAdeclaredata{pipeline}{preprocessing log}{https://github.com/nickiliak/02807_computational_tools_ds/blob/7f7d8b699fbd486e6c94ab712b29b15ba61afcac/reports/medium-pipeline.json}
+\FMAdeclaredata{lsh}{Medium LSH sweep}{https://github.com/ExoHumann/02807_computational_tools_ds/blob/5e9427ee5f83cd32fdd9b5a1c8f40396c3772989/reports/gpu-retrieval-medium.json}
+\FMAdeclaredata{design}{source-window scores}{https://github.com/nickiliak/02807_computational_tools_ds/blob/cd0c1be84a18f237772c6e930b54410b44b35bc5/reports/report-evidence/figure1-stats.json}
+\FMAdeclaredata{ivf}{IVF sweep}{https://github.com/ExoHumann/02807_computational_tools_ds/blob/b35e9525385f7855b7858af046f9540c4dcb5e87/reports/ivf-medium.json}
+\FMAdeclaredata{projection}{paired fingerprint results}{https://github.com/nickiliak/02807_computational_tools_ds/blob/7f7d8b699fbd486e6c94ab712b29b15ba61afcac/reports/report-evidence/projection.json}
+\FMAdeclarefile{effect-replay}{counts by distortion}
+\FMAdeclaredata{growth}{catalogue benchmark}{https://github.com/ExoHumann/02807_computational_tools_ds/blob/d0be3706a8b4a0b7c62e5c60b631fd3fd1abf618/reports/catalogue-growth.json}
+\FMAdeclaredata{replay}{GPU replay}{https://github.com/nickiliak/02807_computational_tools_ds/blob/7f7d8b699fbd486e6c94ab712b29b15ba61afcac/reports/report-evidence/retrieval-rerun.json}
+\FMAdeclaredata{rank}{candidate ranks}{https://github.com/ExoHumann/02807_computational_tools_ds/blob/e86ef0a1b5305d120bfc41b13f1f24448dd7a09d/reports/large-development-ranks.json}
+\FMAdeclaredata{landmarks}{verification results}{https://github.com/ExoHumann/02807_computational_tools_ds/blob/b3d6a10c8efa4b653a5d90c2bade38f052400d87/reports/recording-landmarks.md}
+\FMAdeclaredata{notebook}{report notebook}{https://github.com/nickiliak/02807_computational_tools_ds/blob/cd0c1be84a18f237772c6e930b54410b44b35bc5/notebooks/report_findings.ipynb}
+\FMAdeclaredata{cluster-medium}{DBSCAN notebook}{https://github.com/nickiliak/02807_computational_tools_ds/blob/cd0c1be84a18f237772c6e930b54410b44b35bc5/notebooks/report_findings.ipynb}
+\FMAdeclaredata{medium-rule}{Medium decisions}{https://github.com/ExoHumann/02807_computational_tools_ds/blob/c897de3728d60c47fda5271449b8166aa09cd01b/reports/runner-up-margin.json}
+\FMAdeclaredata{audit-large}{audio checks on ten false accepts}{https://github.com/ExoHumann/02807_computational_tools_ds/blob/e86ef0a1b5305d120bfc41b13f1f24448dd7a09d/reports/large-development-impostors.json}
+\FMAdeclaredata{large-rule}{Large decisions}{https://github.com/ExoHumann/02807_computational_tools_ds/blob/e86ef0a1b5305d120bfc41b13f1f24448dd7a09d/reports/large-recalibration.json}
+\FMAdeclaredata{coverage}{full-song study}{https://github.com/ExoHumann/02807_computational_tools_ds/tree/bcdff97774ff8431b52efc014f8c49e494f7e0a5/experiments/full_length}
+\FMAdeclaredata{release}{fingerprint release}{https://github.com/nickiliak/02807_computational_tools_ds/releases/tag/v0.3-fingerprints}
+\FMAdeclaredata{cpu-lsh}{CPU LSH notebook}{https://github.com/ExoHumann/02807_computational_tools_ds/blob/5e9427ee5f83cd32fdd9b5a1c8f40396c3772989/notebooks/lsh_retrieval.ipynb}
+\FMAdeclaredata{acoustic}{acoustic search}{https://github.com/ExoHumann/02807_computational_tools_ds/blob/46b339f1520a5629d039f01b3934ca237beef8d0/reports/acoustic-search.md}
+\FMAdeclaredata{temporal}{temporal voting}{https://github.com/ExoHumann/02807_computational_tools_ds/blob/4f58cea6d75b0f7c29f44a13b26260826291facf/reports/temporal-study.md}
+\FMAdeclaredata{ivf-control}{IVF control}{https://github.com/nickiliak/02807_computational_tools_ds/blob/7f7d8b699fbd486e6c94ab712b29b15ba61afcac/reports/appendix/cluster-margins.json}
+\FMAdeclaredata{small-control}{catalogue control}{https://github.com/nickiliak/02807_computational_tools_ds/blob/7f7d8b699fbd486e6c94ab712b29b15ba61afcac/reports/medium-catalogue-audit.json}
+\FMAdeclaredata{genredata}{catalogue genres}{https://github.com/nickiliak/02807_computational_tools_ds/blob/7f7d8b699fbd486e6c94ab712b29b15ba61afcac/reports/appendix/medium-track-genres.csv.gz}
+\FMAdeclaredata{unknown}{missing-song test}{https://github.com/ExoHumann/02807_computational_tools_ds/blob/d15e8e937472d5cb7b0f3597f58407aee9fc7d62/reports/unknown-songs.json}
+\FMAdeclarefile{genre-replay}{genre counts}
+\FMAdeclaredata{predictions}{track predictions}{https://github.com/nickiliak/02807_computational_tools_ds/blob/7f7d8b699fbd486e6c94ab712b29b15ba61afcac/reports/report-evidence/predictions.npz}
+\FMAdeclaredata{cpu-replay}{CPU replay}{https://github.com/nickiliak/02807_computational_tools_ds/blob/7f7d8b699fbd486e6c94ab712b29b15ba61afcac/reports/report-evidence/clustering.json}
+\FMAdeclarefile{precision}{precision trial}

@@ -1,0 +1,24 @@
+% Full appendix, including the two original v3 exhibits.
+\ifdefined\FMAsrc\else\input{fma-appendix/sources}\fi
+\FMAstartappendix
+\begingroup
+\input{fma-appendix/layout}
+\setcounter{figure}{0}
+\FMAheading{Appendix. LSH operating points}{}
+\FMAindex
+
+\begin{figure}[H]\centering
+\FMAexhibittitle{Medium identification by distortion}\label{fig:fma-medium-distortions}
+\FMAasset{1}{medium-distortions.pdf}
+\FMAexhibitnote{On 2,035 clips with all three effects, speed-first LSH identified 66.8\% and exact search 79.2\%. Accuracy-first LSH agreed with exact search on 16,446 of 16,450 IDs. Both settings used three extra probes per table. \FMAdata{lsh,ivf}}
+\end{figure}
+
+\begin{figure}[H]\centering
+\FMAexhibittitle{CPU LSH selection on Small}\label{fig:fma-cpu-small}
+\FMAasset{1}{small-cpu-sweep.pdf}
+\FMAexhibitnote{We chose the fewest comparisons within two accuracy points of exact search (10 bits, 32 tables, no extra probes). Testing used 1,493 standard and 1,842 TikTok-like clips, including 413 with all three effects. The earlier head indexed 35,292 windows from 7,989 tracks. \FMAdata{cpu-lsh}}
+\end{figure}
+
+\FMAsourcefooter
+\endgroup
+\input{fma-appendix/appendix-after-a2}

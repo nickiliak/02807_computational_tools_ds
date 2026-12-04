@@ -1,0 +1,24 @@
+{
+  "family": "queries_tiktok",
+  "query_row": 115,
+  "source_id": 86761,
+  "returned_id": 74348,
+  "query_start_s": 11.282917022705078,
+  "reference_start_s": 10.0,
+  "artist_a": "Marco Trovatello",
+  "title_a": "Be Sweet",
+  "artist_b": "Marco Trovatello",
+  "title_b": "Be Sweet",
+  "track_a": 74348,
+  "track_b": 86761,
+  "strongest_window_cosine": 1.000000238418579,
+  "pcm_sha256": {
+    "86761": "bc96447f0b73e97adf828eda0ef8d1b322236f775e9a0211082ce9481590cd43",
+    "74348": "bc96447f0b73e97adf828eda0ef8d1b322236f775e9a0211082ce9481590cd43"
+  },
+  "identical_pcm": true,
+  "sample_rate": 24000,
+  "sample_count": 720065,
+  "maximum_absolute_sample_difference": 0,
+  "window_length_s": 10
+}

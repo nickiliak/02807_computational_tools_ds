@@ -1,0 +1,9 @@
+displayed_row,artist_a,title_a,artist_b,title_b,max_similarity,same_artist
+0,Gorowski,Emu In The Bass,Gorowski,Emu In The Bass,1.000000,True
+40,Rully Shabara & Wukir,Warna,Rully Shabara & Wukir,Warna,1.000000,True
+80,Josh Woodward,Insomnia,Josh Woodward,Insomnia (No Vocals),0.999949,True
+120,CRTVTR,A.M.,CRTVTR,A.M.,0.997199,True
+160,Phemale,DREEMER,Phemale,Dreemer,0.987277,True
+200,Moon Veil,Snake Charm,Moon Veil,Up There,0.964046,True
+240,Bit Shifter,Reformat The Planet (Live),Bit Shifter,Reformat The Planet,0.934682,True
+280,Mported Flows,Sad But True (Non-Album Track),Regenerated Headpiece,Sad But True (Featuring Mported Flows),0.914708,False

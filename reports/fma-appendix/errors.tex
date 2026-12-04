@@ -1,0 +1,13 @@
+\FMAheading{Wrong titles and withheld answers}{}
+
+\begin{figure}[H]\centering
+\FMAexhibittitle{DBSCAN links among wrong titles on Medium}\label{fig:fma-linked}
+\FMAasset{1}{linked-errors.pdf}
+\FMAexhibitnote{Among exact-search errors, the returned track shared a cluster with the source in 72/143 standard clips (50.3\%) and 68/581 TikTok-like clips (11.7\%). DBSCAN groups similar windows.\FMAsrc{dbscan} Figure~\ref{fig:fma-recording-links} shows examples, including two IDs with identical decoded audio. \FMAdata{cluster-medium}}
+\end{figure}
+
+\begin{figure}[H]\centering
+\FMAexhibittitle{Correct titles and false accepts under exact search}\label{fig:fma-rejection}
+\FMAasset{1}{rejection-tradeoff.pdf}
+\FMAexhibitnote{Each row covers 1,024 present and 1,024 absent test clips (512 songs per side), with a 1\% development false-accept target. On Medium, using the gap between the two best distinct tracks gained 193 correct titles and seven false accepts. On Large, refitting cut false accepts from 23 to eight and correct titles from 691 to 336. Of ten Large exact-search development false accepts, four had identical samples under another track ID when decoded to 4\,kHz mono for comparison. The count scales differ between panels. \FMAdata{medium-rule,large-rule,audit-large}}
+\end{figure}

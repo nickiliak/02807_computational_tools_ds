@@ -1,0 +1,42 @@
+\FMAheading{Genre coverage of the test panels}{}
+
+\begin{figure}[H]\centering
+\FMAexhibittitle{Genre shares in the Medium catalogue and test panels}\label{fig:fma-genre-support}
+\FMAasset{1}{genre-support.pdf}
+\FMAexhibitnote{Shares use 24,970 searchable tracks, 7,458 standard clips, 8,992 TikTok-like clips and 512 present songs from a separate rejection test. Rock and Electronic together account for 3,993 standard and 4,766 TikTok-like clips. \FMAdata{genredata,unknown,genre-replay}}
+\end{figure}
+
+\begin{table}[H]\centering
+\FMAexhibittitle{Correct titles by genre and catalogue size}\label{tab:fma-genres}
+
+\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{\FMAtablehead{Standard queries}} & \multicolumn{4}{c}{\FMAtablehead{TikTok-like queries}}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+\FMAtablehead{Genre} & \FMAtablehead{Songs} & \FMAtablehead{Clips} & \FMAtablehead{Medium} & \FMAtablehead{Large} & \FMAtablehead{Songs} & \FMAtablehead{Clips} & \FMAtablehead{Medium} & \FMAtablehead{Large}\\
+\midrule
+Rock & 1,648 & 2,124 & 2,103 & 2,077 & 1,962 & 2,489 & 2,342 & 2,283\\
+Electronic & 1,494 & 1,869 & 1,836 & 1,803 & 1,782 & 2,277 & 2,158 & 2,065\\
+Experimental & 532 & 663 & 647 & 630 & 632 & 782 & 710 & 665\\
+Hip-Hop & 514 & 660 & 631 & 618 & 634 & 799 & 754 & 728\\
+Folk & 370 & 475 & 468 & 460 & 437 & 560 & 518 & 504\\
+Instrumental & 335 & 418 & 403 & 392 & 391 & 507 & 469 & 446\\
+Pop & 292 & 384 & 378 & 374 & 349 & 454 & 435 & 410\\
+International & 238 & 284 & 280 & 272 & 290 & 368 & 346 & 338\\
+Classical & 144 & 180 & 178 & 175 & 182 & 233 & 208 & 202\\
+Old-Time / Historic & 112 & 139 & 136 & 134 & 147 & 178 & 143 & 139\\
+Jazz & 89 & 109 & 104 & 102 & 115 & 142 & 134 & 130\\
+Country & 42 & 57 & 57 & 57 & 47 & 58 & 56 & 52\\
+Soul-RnB & 32 & 40 & 40 & 39 & 46 & 60 & 59 & 58\\
+Spoken & 20 & 28 & 26 & 24 & 33 & 44 & 38 & 35\\
+Blues & 15 & 19 & 19 & 19 & 28 & 35 & 35 & 35\\
+Easy Listening & 7 & 9 & 9 & 9 & 5 & 6 & 6 & 5\\
+\midrule
+All genres & 5,884 & 7,458 & 7,315 & 7,185 & 7,080 & 8,992 & 8,411 & 8,095\\
+\bottomrule
+\end{tabular*}
+\FMAexhibitnote{Within each query family, \emph{Songs} counts distinct source IDs. \emph{Medium} and \emph{Large} count correct titles out of \emph{Clips}. Exact search returned a title for every query, including cases where the source had no searchable window. \FMAdata{predictions,genre-replay}}
+\end{table}
+
+In the \FMAevidlink{unknown}{separate rejection test}, two clips per present song gave 160/352 correct accepted titles for Rock, 139/266 for Electronic and 515/1,024 overall. The \FMAevidlink{genre-replay}{genre counts} include two songs each for Blues and Spoken.

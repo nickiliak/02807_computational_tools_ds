@@ -1,0 +1,17 @@
+genre,catalogue_tracks,known_test_tracks,known_queries,correct_accepted
+Rock,7097,176,352,160
+Electronic,6310,133,266,139
+Experimental,2248,43,86,52
+Hip-Hop,2192,39,78,44
+Folk,1516,24,48,24
+Instrumental,1348,24,48,22
+Pop,1186,14,28,11
+International,1015,16,32,17
+Classical,619,6,12,7
+Old-Time / Historic,510,10,20,9
+Jazz,384,7,14,6
+Country,178,8,16,10
+Soul-RnB,154,5,10,5
+Spoken,118,2,4,2
+Blues,74,2,4,2
+Easy Listening,21,3,6,5

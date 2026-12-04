@@ -1,0 +1,27 @@
+\FMAheading{Full-song reference coverage}{}
+
+\begin{figure}[H]\centering
+\FMAexhibittitle{Excerpt and full-song accuracy by synthetic condition}\label{fig:fma-coverage}
+\FMAasset{1}{coverage.pdf}
+\FMAexhibitnote{Each cell covers 36 ten-second clips from 12 songs, with three passages per song inside or outside the indexed excerpt. Both indexes used identical waveforms across 13 conditions and the same frozen 2\% development rule.\FMAdata{coverage} Outside the excerpt, extending the index raised clean recognition from 14/36 to 36/36. With faster playback and crowd noise 5~dB louder than the music, the extended index identified only two of the 36 clips.}
+\end{figure}
+
+\begin{table}[H]\centering
+\FMAexhibittitle{Paired title decisions after extending 12 reference songs}\label{tab:fma-coverage}
+
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+\FMAtablehead{Query source} & \FMAtablehead{Songs} & \FMAtablehead{Clips} & \FMAtablehead{Excerpt index} & \FMAtablehead{Extended index} & \FMAtablehead{New correct}\\
+\midrule
+Inside excerpt  &12&468&370 / 0 / 98&374 / 0 / 94&4\\
+Outside excerpt &12&468&92 / 0 / 376&374 / 0 / 94&282\\
+\addlinespace[2pt]
+Absent, sampled &4&312&0 / 0 / 312&0 / 0 / 312&0\\
+Absent, archived&256&512&0 / 11 / 501&0 / 11 / 501&0\\
+\bottomrule
+\end{tabular*}
+\FMAexhibitnote{Cells give correct / wrong / no title under the 2\% development rule. All 286 gains came from previously unanswered clips. At the 1\% target, correct titles rose from 334 to 611 of 936 present clips. The two absent panels use different waveforms and overlap by song. \FMAdata{coverage}}
+\end{table}
+
+Oguz Araz et al.\ reported 95.6\% top-1 accuracy on ten-second synthetic clips and 84.6\% on ten-second venue recordings from a separate dataset.\FMAsrclocator{araz}{Table~6} Figure~\ref{fig:fma-coverage} and Table~\ref{tab:fma-coverage} use synthetic clips drawn from FMA.\FMAsrc{fma}

@@ -1,0 +1,46 @@
+{
+  "counts": [
+    {
+      "query_set": "Standard",
+      "queries": 7458,
+      "exact_correct": 7315,
+      "primary_lsh_correct": 7253,
+      "accuracy_first_correct": 7315,
+      "same_prediction_as_exact": 7458
+    },
+    {
+      "query_set": "TikTok-like",
+      "queries": 8992,
+      "exact_correct": 8411,
+      "primary_lsh_correct": 8050,
+      "accuracy_first_correct": 8411,
+      "same_prediction_as_exact": 8988
+    }
+  ],
+  "timing_speed": {
+    "sample_queries": 256,
+    "exact": {
+      "median_ms": 0.19615,
+      "p95_ms": 0.205825,
+      "n": 256
+    },
+    "selected_lsh": {
+      "median_ms": 0.05185,
+      "p95_ms": 0.065725,
+      "n": 256
+    },
+    "method": "resident batch size 1; warm; sync per call; counterbalanced"
+  },
+  "timing_accuracy": {
+    "exact": {
+      "median_ms": 0.2065,
+      "p95_ms": 0.25997499999999996,
+      "n": 256
+    },
+    "lsh": {
+      "median_ms": 0.097,
+      "p95_ms": 0.1457,
+      "n": 256
+    }
+  }
+}
