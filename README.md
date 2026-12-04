@@ -1,6 +1,6 @@
 # Neural audio fingerprinting
 
-DTU 02807 Computational Tools for Data Science, deadline 4 December 2026. Identify a song from a short, possibly distorted TikTok-like clip, following [Robust Neural Audio Fingerprinting using Music Foundation Models](https://arxiv.org/abs/2511.05399): a frozen pretrained MuQ model (the paper's best backbone) turns 10 s windows into 256-number fingerprints that stay similar under noise, compression, speed changes and similar distortions. Locality-sensitive hashing (LSH) and a k-means inverted-file index search the fingerprints, measuring the accuracy/speed trade-off against exhaustive search; k-means and DBSCAN expose non-obvious connections between tracks (duplicates, remixes, covers, samples). Evaluation uses synthetic distortions, including TikTok-like edits (sped-up playback, voice-over and compression). Voice-over training and evaluation use disjoint speakers.
+DTU 02807 Computational Tools for Data Science, deadline 4 December 2026. Identify a song from a short, possibly distorted TikTok-like clip, following [Robust Neural Audio Fingerprinting using Music Foundation Models](https://arxiv.org/abs/2511.05399): a frozen pretrained MuQ model (the paper's best backbone) turns 10 s windows into 256-number fingerprints that stay similar under noise, compression, speed changes and similar distortions. Locality-sensitive hashing (LSH) and a k-means inverted-file index search the fingerprints, measuring the accuracy/speed trade-off against exhaustive search; DBSCAN links tracks whose fingerprints share similar audio windows. Evaluation uses synthetic distortions, including TikTok-like edits (sped-up playback, voice-over and compression). Voice-over training and evaluation use disjoint speakers.
 
 ## Report findings
 
@@ -152,9 +152,9 @@ uv run python -m afp.cluster --k 128 256 512 --nprobe 4 8 16 32   # writes ivf_c
 | k=128, nprobe=32 | 0.980 | 0.896 | 25% | 0.14 |
 | k=512, nprobe=16 | 0.976 | 0.883 | 4.7% | 0.05 |
 
-Davies-Bouldin keeps falling as `k` grows (4.0 at 32, 2.8 at 1024): the fingerprints have no natural coarse cluster structure, so `k` is set by the speed/accuracy trade-off. Song-level k-means barely follows genre (NMI about 0.27 vs `genre_top`), as expected for features trained to tell recordings apart, not styles. Timings are hardware-dependent; compare accuracy and share of windows compared across machines.
+Davies-Bouldin fell from 4.0 at 32 clusters to 2.8 at 1,024. We chose `k` using lookup speed and accuracy. Song-level k-means clusters had an NMI of about 0.27 with `genre_top`. Timings are hardware-dependent; compare accuracy and share of windows compared across machines.
 
-**DBSCAN: tracks that share audio.** Cosine neighbourhood (`eps = sqrt(2 - 2 s)` for unit vectors); unique music is noise, a cluster with windows of two or more tracks links them.
+**DBSCAN: tracks that share audio.** Cosine neighbourhood (`eps = sqrt(2 - 2 s)` for unit vectors); windows with no neighbour at the cutoff are noise. A cluster with windows from two tracks links those tracks.
 
 ```bash
 uv run python -m afp.related --min-similarity 0.9 --min-points 2   # writes dbscan_sweep.csv, related_pairs.csv
