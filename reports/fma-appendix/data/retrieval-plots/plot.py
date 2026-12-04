@@ -8,7 +8,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
 
-plt.switch_backend("Agg")
+if __name__ == "__main__":
+    plt.switch_backend("Agg")
 
 HERE = Path(__file__).resolve().parent
 APP = HERE.parent.parent
@@ -101,7 +102,7 @@ def save(fig, path):
     plt.close(fig)
 
 
-def lsh_design():
+def build_lsh_design():
     fig = plt.figure(figsize=(7, 2.88))
     a = fig.add_axes([0.075, 0.175, 0.325, 0.555])
     x = np.linspace(0.3, 1, 400)
@@ -259,10 +260,15 @@ def lsh_design():
         fontsize=8.9,
         va="top",
     )
+    return fig
+
+
+def lsh_design():
+    fig = build_lsh_design()
     save(fig, APP / "figures/lsh-design.pdf")
 
 
-def catalogue():
+def build_catalogue():
     fig, (timing, accuracy) = plt.subplots(1, 2, figsize=(7, 2.96))
     fig.subplots_adjust(left=0.075, right=0.984, bottom=0.20, top=0.80, wspace=0.31)
     cats = D["catalogues"]
@@ -329,6 +335,11 @@ def catalogue():
         ha="center",
         fontsize=7.8,
     )
+    return fig
+
+
+def catalogue():
+    fig = build_catalogue()
     path = APP / "figures/catalogue-growth.pdf"
     save(fig, path)
 

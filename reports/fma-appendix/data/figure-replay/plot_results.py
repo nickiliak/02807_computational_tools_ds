@@ -8,7 +8,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
 
-plt.switch_backend("Agg")
+if __name__ == "__main__":
+    plt.switch_backend("Agg")
 
 HERE = Path(__file__).resolve().parent
 FIGURES = HERE.parent.parent / "figures"
@@ -47,7 +48,7 @@ def finish(fig, filename):
     plt.close(fig)
 
 
-def projection():
+def build_projection():
     rows = {(r["family"], r["effect"]): r for r in read_csv("projection-by-effect.csv")}
     panels = [
         (
@@ -163,6 +164,11 @@ def projection():
     total = rows["queries_tiktok", "all"]
     fig.text(0.515, 0.085, f"{int(total['gained']):,} gained", color=TEAL, fontsize=8.5)
     fig.text(0.695, 0.085, f"{int(total['lost']):,} lost", color=ORANGE, fontsize=8.5)
+    return fig
+
+
+def projection():
+    fig = build_projection()
     finish(fig, "projection-gain.pdf")
 
 

@@ -10,7 +10,8 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patches import Rectangle
 
-plt.switch_backend("Agg")
+if __name__ == "__main__":
+    plt.switch_backend("Agg")
 
 HERE = Path(__file__).resolve().parent
 FIGURES = HERE.parent.parent / "figures"
@@ -43,7 +44,7 @@ def save(fig, name):
     plt.close(fig)
 
 
-def coverage():
+def build_coverage():
     with (HERE / "coverage-conditions.csv").open(newline="", encoding="utf-8") as file:
         rows = [r for r in csv.DictReader(file) if r["known"] == "1" and float(r["rule"]) == 0.02]
     labels = {"clean": "Clean", "slow": "0.90× speed", "fast": "1.10× speed", "fast_crowd_-5": "1.10× + crowd −5 dB"}
@@ -109,6 +110,11 @@ def coverage():
     for n in (0, 18, 36):
         fig.text(0.59 + n * 0.0096, 0.058, str(n), fontsize=7, va="top", ha="center")
     fig.text(0.245, 0.012, "Music-to-noise ratio: −5 dB means the noise was 5 dB louder than the music.", fontsize=7.6)
+    return fig
+
+
+def coverage():
+    fig = build_coverage()
     save(fig, "coverage.pdf")
 
 
